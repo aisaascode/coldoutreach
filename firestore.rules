@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definition
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Blueprint for Generation
+    function isValidGeneration(data) {
+      return data.keys().hasAll(['userId', 'prospectName', 'company', 'variants', 'createdAt'])
+        && data.keys().size() == 5
+        && data.userId == request.auth.uid
+        && data.prospectName is string && data.prospectName.size() <= 200
+        && data.company is string && data.company.size() <= 200
+        && data.variants is list && data.variants.size() <= 10 && data.variants.size() > 0
+        && data.createdAt == request.time;
+    }
+
+    match /generations/{generationId} {
+      allow get: if isSignedIn() && isVerified() && isValidId(generationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && isVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isVerified() && isValidId(generationId) && isValidGeneration(incoming());
+      allow update: if false; // Immutable once generated
+      allow delete: if isSignedIn() && isVerified() && isValidId(generationId) && existing().userId == request.auth.uid;
+    }
+  }
+}

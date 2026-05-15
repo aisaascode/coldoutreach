@@ -1,0 +1,8 @@
+{
+  "name": "ColdForge AI",
+  "description": "AI-powered Cold Email Personalizer for B2B SaaS teams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

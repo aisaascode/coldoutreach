@@ -1,0 +1,35 @@
+{
+  "entities": {
+    "Generation": {
+      "title": "Generation",
+      "description": "An AI generated set of cold emails",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this generation"
+        },
+        "prospectName": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "description": "The generated email variants (bounded 3-5)"
+        },
+        "createdAt": {
+          "type": "integer"
+        }
+      },
+      "required": ["userId", "prospectName", "company", "variants", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/generations/{generationId}": {
+      "schema": { "$ref": "#/entities/Generation" },
+      "description": "Saved email generations"
+    }
+  }
+}
